@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: subscriber
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web2-subscriber
+  template:
+    metadata:
+      labels:
+        app: web2-subscriber
+    spec:
+      containers:
+        - name: subscriber
+          image: helminhoteste/web2-app:latest
+          imagePullPolicy: IfNotPresent
+          args: ["bundle", "exec", "rails", "rabbitmq:listen"]
+          env:
+            - name: RAILS_ENV
+              value: development
+            - name: DATABASE_HOST
+              value: db-rw
+            - name: DATABASE_USER
+              value: web2
+            - name: DATABASE_PASSWORD
+              value: root
+            - name: DATABASE_NAME
+              value: web2_dev
+            - name: RABBITMQ_HOST
+              value: rabbitmq
